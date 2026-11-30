@@ -17,6 +17,7 @@ import { PROJECTS } from '../data/projects';
 import { COMPANY_INFO } from '../data/company';
 import { Lightbox } from '../components/Lightbox';
 import { PlotExplorer } from '../components/PlotExplorer';
+import { Marina3DExplorer } from '../components/Marina3DExplorer';
 import { Reveal } from '../components/Reveal';
 import { useEnquiry } from '../context/EnquiryContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -292,6 +293,11 @@ export function ProjectDetailsPage() {
               />
             </div>
           </div>
+
+          {(project.id === 'marina-by-vk-pinnacle' ||
+            project.id === 'marina-commercial-frontage') && (
+            <Marina3DExplorer />
+          )}
 
           {/* Site Walkthrough Video (if available) */}
           {project.videoUrl && (

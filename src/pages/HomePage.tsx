@@ -35,6 +35,7 @@ import { useEnquiry } from '../context/EnquiryContext';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { Carousel3D } from '../components/Carousel3D';
+import { Marina3DExplorer } from '../components/Marina3DExplorer';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const WHY_CHOOSE_ITEMS = [
@@ -427,6 +428,11 @@ export function HomePage() {
               </Reveal>
             ))}
           </div>
+
+          {/* Interactive Three.js 3D Explode & Build View Explorer */}
+          <Reveal className="mt-10">
+            <Marina3DExplorer />
+          </Reveal>
 
           {/* 3D Parallax Interactive Master Plan Showcase */}
           <Reveal className="mt-10">

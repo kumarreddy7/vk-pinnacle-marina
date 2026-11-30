@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { FloatingActions } from './components/FloatingActions';
 import { EnquiryModal } from './components/EnquiryModal';
 import { PrivacyModal } from './components/PrivacyModal';
+import { ScrollProgress } from './components/ScrollProgress';
 import { PageTransition } from './components/PageTransition';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
@@ -96,6 +97,7 @@ export function App() {
     <HashRouter>
       <EnquiryProvider>
         <ScrollToTop />
+        <ScrollProgress />
         <div className="min-h-screen flex flex-col">
           <Navbar />
           <main className="flex-1 overflow-x-clip">

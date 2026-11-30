@@ -34,6 +34,7 @@ import { Reveal } from '../components/Reveal';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { useEnquiry } from '../context/EnquiryContext';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const WHY_CHOOSE_ITEMS = [
@@ -156,12 +157,21 @@ export function HomePage() {
   const { openEnquiry } = useEnquiry();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const masterPlanRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.14]);
+  const heroCardY = useTransform(scrollYProgress, [0, 1], ['0px', '-36px']);
+
+  const { scrollYProgress: planProgress } = useScroll({
+    target: masterPlanRef,
+    offset: ['start end', 'end start'],
+  });
+  const planImgY = useTransform(planProgress, [0, 1], ['-6%', '6%']);
 
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 6);
   const highlightGallery = GALLERY_ITEMS.slice(0, 4);
@@ -173,21 +183,21 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 1. Large Hero Banner with Parallax & Staggered Motion */}
+      {/* 1. Large Hero Banner with Multi-Layer 3D Parallax */}
       <section
         ref={heroRef}
-        className="relative min-h-[580px] lg:min-h-[650px] flex items-center bg-[#08231A] overflow-hidden"
+        className="relative min-h-[580px] lg:min-h-[670px] flex items-center bg-[#08231A] overflow-hidden"
       >
         <motion.img
-          src="./images/hero-township.jpg"
-          alt="VK Pinnacle gated residential township"
-          style={shouldReduceMotion ? undefined : { y: heroY }}
-          className="absolute inset-0 w-full h-[115%] -top-[5%] object-cover opacity-55 will-change-transform"
+          src="./images/marina-3d-aerial.jpg"
+          alt="MARINA by VK Pinnacle 3D aerial township"
+          style={shouldReduceMotion ? undefined : { y: heroY, scale: heroScale }}
+          className="absolute inset-0 w-full h-[120%] -top-[6%] object-cover opacity-50 will-change-transform"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#08231A]/95 via-[#08231A]/75 to-[#08231A]/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#08231A]/95 via-[#08231A]/80 to-[#08231A]/40" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-          <div className="max-w-2xl space-y-6">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 max-w-2xl space-y-6">
             <motion.span
               initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -252,6 +262,52 @@ export function HomePage() {
               </button>
             </motion.div>
           </div>
+
+          {/* Floating 3D Glass Master Plan Card */}
+          <motion.div
+            style={shouldReduceMotion ? undefined : { y: heroCardY }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 28, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.75, delay: 0.3, ease: HERO_EASE }}
+            className="lg:col-span-5 hidden lg:block"
+          >
+            <Tilt3DCard maxTilt={9} className="rounded-2xl">
+              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-white shadow-2xl space-y-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-[0.18em] text-[#C69C6D] font-bold">
+                    R.S No. 120/2 • Mekavanipalem
+                  </span>
+                  <span className="bg-[#C69C6D] text-[#08231A] font-bold px-2.5 py-0.5 rounded-full">
+                    MUDA Approved
+                  </span>
+                </div>
+                <div className="rounded-xl overflow-hidden border border-white/15 h-44">
+                  <img
+                    src="./images/marina-layout-plan.jpg"
+                    alt="MARINA 57-Plot Survey Layout"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="bg-[#08231A]/70 rounded-xl p-3 border border-white/10">
+                    <span className="text-stone-300 block">Residential (11–57)</span>
+                    <span className="text-sm font-bold text-[#C69C6D]">151 – 331 Sq.Yds</span>
+                  </div>
+                  <div className="bg-[#08231A]/70 rounded-xl p-3 border border-white/10">
+                    <span className="text-stone-300 block">Commercial (1–10)</span>
+                    <span className="text-sm font-bold text-[#C69C6D]">135 – 199 Sq.Yds</span>
+                  </div>
+                </div>
+                <Link
+                  to="/projects/marina-by-vk-pinnacle"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#C69C6D] hover:bg-[#d6ae80] text-[#08231A] font-bold text-xs uppercase tracking-wider py-3 rounded-xl transition-colors"
+                >
+                  <span>Explore Interactive 57-Plot Map</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </Tilt3DCard>
+          </motion.div>
         </div>
 
         {/* Subtle Scroll Indicator */}
@@ -373,6 +429,59 @@ export function HomePage() {
             ))}
           </div>
 
+          {/* 3D Parallax Interactive Master Plan Showcase */}
+          <Reveal className="mt-10">
+            <div
+              ref={masterPlanRef as React.RefObject<HTMLDivElement>}
+              className="relative rounded-3xl overflow-hidden border border-stone-200 bg-[#08231A] text-white shadow-xl"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 relative h-72 sm:h-96 overflow-hidden">
+                  <motion.img
+                    src="./images/marina-3d-aerial.jpg"
+                    alt="MARINA 3D Master Plan Showcase"
+                    style={shouldReduceMotion ? undefined : { y: planImgY, scale: 1.08 }}
+                    className="w-full h-[115%] -top-[7%] relative object-cover will-change-transform"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#08231A]/90 hidden lg:block" />
+                  <div className="absolute top-4 left-4 bg-[#08231A]/85 backdrop-blur-md border border-[#C69C6D]/40 text-xs px-3 py-1.5 rounded-full text-[#C69C6D] font-semibold">
+                    3D Aerial Master Plan • R.S No. 120/2
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 p-6 sm:p-8 space-y-5">
+                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C69C6D]">
+                    Interactive Master Plan
+                  </span>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold">
+                    57 Plots • Ac. 0.39.5 Cts Park
+                  </h3>
+                  <p className="text-sm text-stone-300 leading-relaxed">
+                    Inspect exact Sq. Yards for every plot from 1 to 57, compare 40 ft & 30 ft BT
+                    road frontage, and enquire on your preferred plot directly.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="bg-white/10 rounded-lg p-3 border border-white/10">
+                      <span className="text-stone-300 block">Main BT Road</span>
+                      <span className="font-bold text-[#C69C6D]">40 ft (52 ft ROW)</span>
+                    </div>
+                    <div className="bg-white/10 rounded-lg p-3 border border-white/10">
+                      <span className="text-stone-300 block">Internal BT Roads</span>
+                      <span className="font-bold text-[#C69C6D]">30 ft (42 ft ROW)</span>
+                    </div>
+                  </div>
+                  <Link
+                    to="/projects/marina-by-vk-pinnacle"
+                    className="inline-flex items-center gap-2 bg-[#C69C6D] hover:bg-[#d6ae80] text-[#08231A] font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition-colors"
+                  >
+                    <span>Launch 57-Plot Explorer</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
           {/* Key Distances Strip from Marina Brochure */}
           <Reveal className="mt-10 bg-[#0F3D2E] text-white rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
@@ -435,24 +544,26 @@ export function HomePage() {
                 const Icon = cat.icon;
                 return (
                   <Reveal key={cat.title} delay={idx * 100}>
-                    <Link
-                      to={cat.to}
-                      className="group relative block rounded-2xl overflow-hidden h-64 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                    >
-                      <img
-                        src={cat.image}
-                        alt={cat.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#08231A]/95 via-[#08231A]/40 to-transparent" />
-                      <div className="absolute bottom-5 left-5 right-5 text-white">
-                        <div className="w-9 h-9 rounded-lg bg-[#C69C6D] text-[#08231A] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                          <Icon className="w-5 h-5" />
+                    <Tilt3DCard maxTilt={7} className="rounded-2xl">
+                      <Link
+                        to={cat.to}
+                        className="group relative block rounded-2xl overflow-hidden h-64 shadow-sm hover:shadow-2xl transition-all duration-300"
+                      >
+                        <img
+                          src={cat.image}
+                          alt={cat.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#08231A]/95 via-[#08231A]/40 to-transparent" />
+                        <div className="absolute bottom-5 left-5 right-5 text-white">
+                          <div className="w-9 h-9 rounded-lg bg-[#C69C6D] text-[#08231A] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <h3 className="font-display text-xl font-bold">{cat.title}</h3>
+                          <p className="text-xs text-stone-200 mt-1">{cat.subtitle}</p>
                         </div>
-                        <h3 className="font-display text-xl font-bold">{cat.title}</h3>
-                        <p className="text-xs text-stone-200 mt-1">{cat.subtitle}</p>
-                      </div>
-                    </Link>
+                      </Link>
+                    </Tilt3DCard>
                   </Reveal>
                 );
               })}
@@ -513,7 +624,9 @@ export function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {SITE_VIDEOS.map((vid, idx) => (
               <Reveal key={vid.id} delay={idx * 100}>
-                <VideoShowcaseCard vid={vid} />
+                <Tilt3DCard maxTilt={5} className="rounded-2xl">
+                  <VideoShowcaseCard vid={vid} />
+                </Tilt3DCard>
               </Reveal>
             ))}
           </div>

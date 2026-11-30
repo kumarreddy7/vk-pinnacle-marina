@@ -3,6 +3,7 @@ import { MapPin, ArrowRight, Building2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Project } from '../data/projects';
 import { useEnquiry } from '../context/EnquiryContext';
+import { Tilt3DCard } from './Tilt3DCard';
 
 const STATUS_STYLES: Record<Project['status'], string> = {
   Ongoing: 'bg-[#0F3D2E] text-white',
@@ -15,11 +16,12 @@ export function ProjectCard({ project }: { project: Project }) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.article
-      whileHover={shouldReduceMotion ? undefined : { y: -6 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      className="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-xl hover:border-[#C69C6D]/45 transition-shadow duration-300 flex flex-col group"
-    >
+    <Tilt3DCard maxTilt={6} className="rounded-2xl">
+      <motion.article
+        whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+        className="h-full bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-2xl hover:border-[#C69C6D]/50 transition-shadow duration-300 flex flex-col group"
+      >
       <div className="relative h-56 overflow-hidden bg-stone-200">
         <img
           src={project.heroImage}
@@ -84,6 +86,7 @@ export function ProjectCard({ project }: { project: Project }) {
           </motion.button>
         </div>
       </div>
-    </motion.article>
+      </motion.article>
+    </Tilt3DCard>
   );
 }

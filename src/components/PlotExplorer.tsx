@@ -12,8 +12,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useEnquiry } from '../context/EnquiryContext';
+import { Tilt3DCard } from './Tilt3DCard';
 
 type PlotFilter = 'all' | 'commercial' | 'residential';
+type ExplorerView = 'grid' | '3d' | 'survey';
 type PlotType = 'Commercial Frontage' | 'Residential';
 
 interface PlotItem {
@@ -61,6 +63,7 @@ const FILTER_TABS: { id: PlotFilter; label: string; count: number }[] = [
 
 export function PlotExplorer() {
   const [filter, setFilter] = useState<PlotFilter>('all');
+  const [viewMode, setViewMode] = useState<ExplorerView>('grid');
   const [selectedPlotNo, setSelectedPlotNo] = useState<number>(1);
   const { openEnquiry } = useEnquiry();
   const shouldReduceMotion = useReducedMotion();
@@ -176,29 +179,76 @@ export function PlotExplorer() {
           </div>
         </div>
 
-        {/* Legend */}
-        <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs text-stone-200">
-          <span className="inline-flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded bg-[#FAF3E8] border border-[#C69C6D]" />
-            Commercial Frontage (1–10)
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded bg-[#F3F8F6] border border-[#1E6B52]" />
-            Residential Plots (11–57)
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded bg-emerald-700/80 border border-emerald-400" />
-            Open Space Park Area
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded bg-stone-600 border border-stone-400" />
-            Utility Area & BT Roads
-          </span>
+        {/* Legend + View Switcher */}
+        <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-200">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-3.5 h-3.5 rounded bg-[#FAF3E8] border border-[#C69C6D]" />
+              Commercial Frontage (1–10)
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="w-3.5 h-3.5 rounded bg-[#F3F8F6] border border-white/40" />
+              Residential Plots (11–57)
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#08231A]/70 p-1 rounded-lg border border-white/10">
+            {(
+              [
+                { id: 'grid', label: 'Interactive 57-Plot Grid' },
+                { id: '3d', label: '3D Aerial View' },
+                { id: 'survey', label: 'Survey Plan' },
+              ] as const
+            ).map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setViewMode(v.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  viewMode === v.id
+                    ? 'bg-white text-[#0F3D2E]'
+                    : 'text-stone-300 hover:text-white'
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
+      {viewMode !== 'grid' && (
+        <div className="p-5 sm:p-8 bg-[#FAF8F5]">
+          <Tilt3DCard maxTilt={5} className="rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-lg">
+            <img
+              src={viewMode === '3d' ? './images/marina-3d-aerial.jpg' : './images/marina-layout-plan.jpg'}
+              alt={
+                viewMode === '3d'
+                  ? 'MARINA 3D Aerial Master Plan'
+                  : 'MARINA Official MUDA Survey Layout Plan'
+              }
+              className="w-full max-h-[560px] object-contain bg-[#FAF8F5]"
+            />
+            <div className="p-4 bg-[#0F3D2E] text-white flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span>
+                {viewMode === '3d'
+                  ? 'MARINA 3D Aerial Render — 12-Lane Port Highway, 57 Plots & Open Space Park'
+                  : 'Official Survey Layout in R.S No. 120/2, Mekavanipalem • Open Space: Ac. 0.39.5 Cts'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className="bg-[#C69C6D] text-[#08231A] font-bold px-3.5 py-1.5 rounded-lg cursor-pointer"
+              >
+                Select Plot in Interactive Grid →
+              </button>
+            </div>
+          </Tilt3DCard>
+        </div>
+      )}
+
       {/* Master Plan Visual Grid */}
-      <div className="p-5 sm:p-8 bg-[#FAF8F5] space-y-6">
+      <div className={`p-5 sm:p-8 bg-[#FAF8F5] space-y-6 ${viewMode !== 'grid' ? 'hidden' : ''}`}>
         {/* 40 ft Main BT Road Indicator */}
         <div className="rounded-xl bg-stone-800 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">

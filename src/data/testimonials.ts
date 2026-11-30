@@ -3,7 +3,7 @@ export interface Testimonial {
   name: string;
   role: string;
   project: string;
-  propertyType: 'Residential Plots' | 'Villas / Homes' | 'Commercial Properties';
+  propertyType: 'Residential Plots' | 'Commercial Properties';
   rating: number;
   quote: string;
   verifiedDate: string;
@@ -14,12 +14,12 @@ export const TESTIMONIALS: Testimonial[] = [
     id: 'test-1',
     name: 'Srinivasulu & Padmavathi G.',
     role: 'Homeowners',
-    project: 'VK Pinnacle Bandar Greens',
+    project: 'MARINA – Premium MUDA Approved Layout',
     propertyType: 'Residential Plots',
     rating: 5,
     quote:
-      'From our very first site visit to plot registration, the VK Pinnacle team was completely transparent with every document. Seeing the roads and compound wall delivered as promised gave us complete confidence.',
-    verifiedDate: 'October 2026',
+      'From our very first site visit to spot registration, the VK Pinnacle team was completely transparent with every MUDA document. Seeing the roads and compound wall delivered on site gave us complete confidence.',
+    verifiedDate: 'November 2026',
   },
   {
     id: 'test-2',
@@ -29,40 +29,29 @@ export const TESTIMONIALS: Testimonial[] = [
     propertyType: 'Residential Plots',
     rating: 5,
     quote:
-      'What stood out for me was the clarity of layout approvals and the pace of infrastructure work on the ground. The proximity to the Machilipatnam Port growth zone makes it a strong long-term investment.',
+      'What stood out for me was the clarity of layout approvals (LP NO: 1101_0009_LP_MTM_2026) and the pace of road and drainage work on the ground. Being 600 metres from the 12-Lane Port Highway makes it a strong long-term investment.',
     verifiedDate: 'November 2026',
   },
   {
     id: 'test-3',
-    name: 'Prashanthi & Naveen K.',
-    role: 'Villa Buyers',
-    project: 'VK Pinnacle Coastal Villas',
-    propertyType: 'Villas / Homes',
-    rating: 5,
-    quote:
-      'The architectural planning and spacious layout immediately won us over. Their relationship manager patiently walked us through every structural specification and milestone.',
-    verifiedDate: 'November 2026',
-  },
-  {
-    id: 'test-4',
     name: 'Venkateswara Rao P.',
     role: 'Business Owner',
     project: 'MARINA – Commercial Frontage Plots (1–10)',
     propertyType: 'Commercial Properties',
     rating: 5,
     quote:
-      'Finding a commercial space with ample customer parking and clean road frontage in Machilipatnam was a priority for our business. VK Pinnacle Commerce Hub checked every box.',
-    verifiedDate: 'September 2026',
+      'Finding a commercial plot with clean frontage near the Machilipatnam Port Highway approach was a priority for our business. Marina’s commercial plots checked every box.',
+    verifiedDate: 'October 2026',
   },
   {
-    id: 'test-5',
+    id: 'test-4',
     name: 'Meenakshi Sundaram',
     role: 'NRI Homebuyer',
-    project: 'VK Pinnacle Port Enclave',
+    project: 'MARINA – Premium MUDA Approved Layout',
     propertyType: 'Residential Plots',
     rating: 5,
     quote:
-      'Even while living abroad, I received regular site progress videos and clear guidance from the VK Pinnacle team for my family’s site visit.',
+      'Even while living abroad, I received regular site progress photos and videos along with clear guidance from the VK Pinnacle team for my family’s site visit.',
     verifiedDate: 'November 2026',
   },
 ];

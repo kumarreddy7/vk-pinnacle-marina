@@ -8,7 +8,7 @@ export const COMPANY_INFO = {
   whatsappDisplay: '+91 92810 06907',
   email: 'enquiries@vkpinnacle.in',
   address:
-    'Marina by VK Pinnacle, 600m from 12-Lane Port Highway, Machilipatnam – 521001, Krishna District, Andhra Pradesh',
+    'Marina by VK Pinnacle, R.S No. 120/2, Mekavanipalem Panchayat, Chilakalapudi Village, Machilipatnam North Mandal, Krishna District – 521001, AP',
   officeHours: 'Monday – Sunday: 9:30 AM – 6:30 PM',
   mapUrl: 'https://maps.google.com/?q=16.203896,81.179123',
   embedMapUrl:
@@ -24,7 +24,7 @@ export const COMPANY_INFO = {
     {
       title: 'MUDA Approved Layout',
       description:
-        'Legally approved residential layout (LP NO: 1101_0009_LP_MTM_2026) with complete transparency and peace of mind.',
+        'Legally approved residential layout (LP NO: 1101_0009_LP_MTM_2026) in R.S No. 120/2, Mekavanipalem Panchayat with complete transparency.',
     },
     {
       title: '600m to 12-Lane Port Highway',
@@ -39,24 +39,7 @@ export const COMPANY_INFO = {
     {
       title: 'World-Class Infrastructure',
       description:
-        '40 ft & 30 ft BT roads, 6 ft walking tracks on both sides, underground drainage, solar street lights, and secured compound wall.',
-    },
-  ],
-  team: [
-    {
-      name: 'Venkateswara Rao K.',
-      role: 'Founder & Managing Director',
-      bio: 'Leads land acquisition, MUDA-compliant master planning, and strategic growth across the Machilipatnam Port corridor.',
-    },
-    {
-      name: 'Prasad Babu M.',
-      role: 'Director – Engineering & Site Works',
-      bio: 'Oversees BT road formation, compound wall construction, underground drainage, and on-ground infrastructure quality.',
-    },
-    {
-      name: 'Sravani Devi N.',
-      role: 'Head of Customer Relations',
-      bio: 'Coordinates guided site visits, spot registration assistance, bank loan documentation, and customer support.',
+        '40 ft & 30 ft BT roads, walking track on both sides, underground drainage, solar street lights, and secured compound wall.',
     },
   ],
 };

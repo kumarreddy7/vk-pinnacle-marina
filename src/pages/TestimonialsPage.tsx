@@ -6,7 +6,7 @@ import { COMPANY_INFO } from '../data/company';
 import { Reveal } from '../components/Reveal';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
-const FILTERS = ['All', 'Residential Plots', 'Villas / Homes', 'Commercial Properties'] as const;
+const FILTERS = ['All', 'Residential Plots', 'Commercial Properties'] as const;
 
 export function TestimonialsPage() {
   useDocumentTitle(

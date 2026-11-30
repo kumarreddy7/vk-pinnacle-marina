@@ -18,11 +18,11 @@ import {
   Star,
   Phone,
   Compass,
-  Home,
   Building2,
   Maximize2,
   ChevronDown,
   Play,
+  Map,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/company';
 import { PROJECTS } from '../data/projects';
@@ -61,25 +61,25 @@ const WHY_CHOOSE_ITEMS = [
 
 const PROPERTY_CATEGORIES = [
   {
-    title: 'Residential Plots',
-    subtitle: 'Gated layouts with blacktop avenues & parks',
+    title: 'Residential Plots (11–57)',
+    subtitle: '47 MUDA-approved plots (151–331 Sq. Yards) with walking track on both sides',
     icon: Compass,
-    image: './images/project-plots.jpg',
+    image: './images/marina-3d-aerial.jpg',
     to: '/projects?category=Residential%20Plots',
   },
   {
-    title: 'Villas / Homes',
-    subtitle: 'Independent contemporary homes with clubhouse',
-    icon: Home,
-    image: './images/project-villas.jpg',
-    to: '/projects?category=Villas%20%2F%20Homes',
-  },
-  {
-    title: 'Commercial Properties',
-    subtitle: 'High-visibility retail plazas & corporate spaces',
+    title: 'Commercial Plots (1–10)',
+    subtitle: '10 highway-approach commercial plots (135–199 Sq. Yards)',
     icon: Building2,
     image: './images/project-commercial.jpg',
     to: '/projects?category=Commercial%20Properties',
+  },
+  {
+    title: '57-Plot Master Layout',
+    subtitle: 'Interactive survey plan in R.S No. 120/2, Mekavanipalem',
+    icon: Map,
+    image: './images/marina-layout-plan.jpg',
+    to: '/projects/marina-by-vk-pinnacle',
   },
 ];
 
@@ -302,7 +302,7 @@ export function HomePage() {
               {[
                 'MUDA Approved (1101_0009_LP_MTM_2026)',
                 '40 ft Main & 30 ft Internal BT Roads',
-                '6 ft Walking Tracks on Both Sides',
+                'Walking Track on Both Sides',
                 'Underground Drainage & Solar Lights',
               ].map((point) => (
                 <div
@@ -327,13 +327,13 @@ export function HomePage() {
 
           <Reveal direction="left" delay={120} className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <img
-              src="./images/project-plots.jpg"
-              alt="Gated residential plots"
+              src="./images/marina-3d-aerial.jpg"
+              alt="MARINA 3D Master Plan Aerial View"
               className="rounded-2xl h-56 sm:h-64 w-full object-cover shadow-md hover:shadow-xl transition-shadow duration-300"
             />
             <img
-              src="./images/project-clubhouse.jpg"
-              alt="Township clubhouse"
+              src="./images/site-real-4.jpg"
+              alt="MARINA actual site road and layout development"
               className="rounded-2xl h-56 sm:h-64 w-full object-cover shadow-md hover:shadow-xl transition-shadow duration-300"
             />
           </Reveal>

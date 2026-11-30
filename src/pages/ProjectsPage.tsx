@@ -11,7 +11,6 @@ const STATUS_FILTERS: ('All' | ProjectStatus)[] = ['All', 'Ongoing', 'New Launch
 const CATEGORY_FILTERS: ('All' | ProjectCategory)[] = [
   'All',
   'Residential Plots',
-  'Villas / Homes',
   'Commercial Properties',
 ];
 

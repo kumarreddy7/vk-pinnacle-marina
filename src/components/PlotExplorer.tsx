@@ -19,8 +19,24 @@ type PlotType = 'Commercial Frontage' | 'Residential';
 interface PlotItem {
   plotNo: number;
   type: PlotType;
+  sqYds: number;
   road: string;
 }
+
+const PLOT_EXTENTS: Record<number, number> = {
+  1: 172.03, 2: 173.05, 3: 192.73, 4: 199.12, 5: 155.60,
+  6: 151.48, 7: 147.37, 8: 143.25, 9: 139.14, 10: 135.03,
+  11: 197.24, 12: 331.37,
+  13: 190.55, 14: 190.55, 15: 190.55, 16: 190.55, 17: 190.55, 18: 190.55,
+  19: 236.83, 20: 217.77, 21: 190.55, 22: 185.11, 23: 204.00,
+  24: 210.00, 25: 240.00, 26: 261.00,
+  27: 210.00, 28: 210.00, 29: 210.00, 30: 210.00, 31: 210.00, 32: 210.00, 33: 210.00,
+  34: 214.87, 35: 181.87,
+  36: 155.55, 37: 155.55, 38: 155.55, 39: 155.55, 40: 155.55, 41: 155.55, 42: 155.55,
+  43: 193.33, 44: 177.77, 45: 155.55, 46: 151.11, 47: 210.16, 48: 269.44, 49: 234.41,
+  50: 188.61, 51: 188.61, 52: 188.61, 53: 188.61, 54: 188.61, 55: 188.61, 56: 188.61,
+  57: 264.02,
+};
 
 const ALL_PLOTS: PlotItem[] = Array.from({ length: 57 }, (_, index) => {
   const plotNo = index + 1;
@@ -28,6 +44,7 @@ const ALL_PLOTS: PlotItem[] = Array.from({ length: 57 }, (_, index) => {
   return {
     plotNo,
     type: isCommercial ? 'Commercial Frontage' : 'Residential',
+    sqYds: PLOT_EXTENTS[plotNo],
     road: isCommercial
       ? '40 ft Main BT Road & Port Highway Approach'
       : plotNo <= 26
@@ -94,6 +111,9 @@ export function PlotExplorer() {
         </span>
         <span className="block text-sm sm:text-base leading-tight mt-0.5">
           #{plot.plotNo}
+        </span>
+        <span className="block text-[9px] opacity-75 mt-0.5">
+          {plot.sqYds.toFixed(0)} Sq.Yds
         </span>
         {isSelected && (
           <span
@@ -183,7 +203,7 @@ export function PlotExplorer() {
         <div className="rounded-xl bg-stone-800 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
             <Route className="w-4 h-4 text-[#C69C6D] shrink-0" />
-            <span>40 ft (12.00 M) Main BT Road + 6 ft Walking Tracks (52 ft ROW)</span>
+            <span>40 ft (12.00 M) Main BT Road + Walking Track on Both Sides (52 ft ROW)</span>
           </div>
           <span className="text-[11px] uppercase tracking-wider text-[#C69C6D] font-semibold">
             600m to 12-Lane Port Highway
@@ -224,7 +244,7 @@ export function PlotExplorer() {
           <div className="rounded-xl bg-stone-700 text-stone-100 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium">
             <div className="flex items-center gap-2">
               <Route className="w-4 h-4 text-[#C69C6D] shrink-0" />
-              <span>30 ft (9.00 M) Internal BT Roads + 6 ft Walking Tracks (42 ft ROW)</span>
+              <span>30 ft (9.00 M) Internal BT Roads + Walking Track on Both Sides (42 ft ROW)</span>
             </div>
             <span className="text-stone-300">Underground Drainage & Solar LED Lighting</span>
           </div>
@@ -266,7 +286,7 @@ export function PlotExplorer() {
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
-                      Open Space Park Area
+                      Open Space Park Area (Ac. 0.39.5 Cts)
                     </p>
                     <p className="text-xs text-stone-600 mt-0.5">
                       Landscaped Greenery, Outdoor Gym, Fitness Zone & Kids Play Area
@@ -283,7 +303,7 @@ export function PlotExplorer() {
                       Utility Area
                     </p>
                     <p className="text-xs text-stone-600 mt-0.5">
-                      Overhead Water Tank & Underground Drainage Hub
+                      Underground Drainage & Layout Utility Zone
                     </p>
                   </div>
                 </div>
@@ -315,7 +335,8 @@ export function PlotExplorer() {
               </span>
             </div>
             <h4 className="font-display text-lg sm:text-xl font-bold">
-              MARINA – Plot #{selectedPlot.plotNo} ({selectedPlot.type})
+              MARINA – Plot #{selectedPlot.plotNo} ({selectedPlot.sqYds.toFixed(2)} Sq. Yards •{' '}
+              {(selectedPlot.sqYds * 9).toLocaleString(undefined, { maximumFractionDigits: 0 })} Sq. Ft)
             </h4>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-stone-300">
               <span className="inline-flex items-center gap-1.5">
@@ -339,7 +360,7 @@ export function PlotExplorer() {
             whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
             onClick={() =>
               openEnquiry({
-                project: `MARINA – Plot #${selectedPlot.plotNo} (${selectedPlot.type})`,
+                project: `MARINA – Plot #${selectedPlot.plotNo} (${selectedPlot.sqYds.toFixed(2)} Sq.Yds • ${selectedPlot.type})`,
                 mode: 'enquiry',
               })
             }

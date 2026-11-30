@@ -47,13 +47,13 @@ export const SITE_VIDEOS: VideoItem[] = [
   },
   {
     id: 'vid-site-avenues',
-    title: 'Marina Internal Avenues & Compound Wall Tour',
+    title: 'Marina Road Formation, Plots & Compound Wall Tour',
     project: 'R.S No. 120/2 • Mekavanipalem',
-    tag: 'On-Site Tour',
+    tag: 'Latest Site Video',
     src: './videos/site-tour-3.mp4',
     poster: './images/video-3-poster.jpg',
     description:
-      'Close-up site tour of the wide graded internal avenues, perimeter brick compound wall, and plot boundaries.',
+      'Latest on-ground tour showing internal road compaction, plot demarcation stones, greenery, and perimeter brick compound wall.',
   },
 ];
 

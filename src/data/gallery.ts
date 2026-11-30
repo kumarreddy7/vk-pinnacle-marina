@@ -45,6 +45,16 @@ export const SITE_VIDEOS: VideoItem[] = [
     description:
       'Aerial view of the Machilipatnam Port development just 2 km (3 mins) from Marina, powering rapid coastal infrastructure growth.',
   },
+  {
+    id: 'vid-site-avenues',
+    title: 'Marina Internal Avenues & Compound Wall Tour',
+    project: 'R.S No. 120/2 • Mekavanipalem',
+    tag: 'On-Site Tour',
+    src: './videos/site-tour-3.mp4',
+    poster: './images/video-3-poster.jpg',
+    description:
+      'Close-up site tour of the wide graded internal avenues, perimeter brick compound wall, and plot boundaries.',
+  },
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [

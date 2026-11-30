@@ -60,7 +60,7 @@ export function GalleryPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {SITE_VIDEOS.map((vid, idx) => (
               <Reveal key={vid.id} delay={idx * 90}>
                 <div

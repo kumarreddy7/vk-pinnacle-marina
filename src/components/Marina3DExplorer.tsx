@@ -1,16 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import {
-  Layers,
-  Play,
-  Pause,
-  RotateCcw,
-  Box,
-  ArrowRight,
-  Sparkles,
-  Building2,
-} from 'lucide-react';
+import { RotateCcw, Box, ArrowRight } from 'lucide-react';
 import { useEnquiry } from '../context/EnquiryContext';
 
 const PLOT_EXTENTS: Record<number, number> = {
@@ -32,45 +23,26 @@ const BUILD_STAGES = [
   { id: 1, label: '1. Land & Highway', desc: 'R.S No. 120/2 • 12-Lane Port Highway' },
   { id: 2, label: '2. BT Roads & Tracks', desc: '40 ft & 30 ft BT Roads + Walking Track on Both Sides' },
   { id: 3, label: '3. Park & Security', desc: 'Compound Wall, Arch, Gazebo, Gym & Solar Lights' },
-  { id: 4, label: '4. 57 Plots & Builds', desc: '57 Plots + 3D Commercial & Future Homes' },
+  { id: 4, label: '4. 57 Plots & Builds', desc: 'Commercial Frontage & Modern Residential Homes' },
 ];
 
 export function Marina3DExplorer() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { openEnquiry } = useEnquiry();
 
-  const [explode, setExplode] = useState<number>(0);
-  const [buildStage, setBuildStage] = useState<number>(4);
-  const [showBuildings, setShowBuildings] = useState<boolean>(true);
-  const [autoRotate, setAutoRotate] = useState<boolean>(true);
-  const [isPlayingBuild, setIsPlayingBuild] = useState<boolean>(false);
+  const [buildStage, setBuildStage] = useState<number>(1);
   const [selectedPlot, setSelectedPlot] = useState<number>(1);
   const [hoveredPlot, setHoveredPlot] = useState<number | null>(null);
   const [webglError, setWebglError] = useState<boolean>(false);
 
-  const explodeRef = useRef(explode);
   const stageRef = useRef(buildStage);
-  const buildingsRef = useRef(showBuildings);
-  const autoRotateRef = useRef(autoRotate);
   const selectedPlotRef = useRef(selectedPlot);
   const hoveredPlotRef = useRef(hoveredPlot);
   const resetCameraRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    explodeRef.current = explode;
-  }, [explode]);
-
-  useEffect(() => {
     stageRef.current = buildStage;
   }, [buildStage]);
-
-  useEffect(() => {
-    buildingsRef.current = showBuildings;
-  }, [showBuildings]);
-
-  useEffect(() => {
-    autoRotateRef.current = autoRotate;
-  }, [autoRotate]);
 
   useEffect(() => {
     selectedPlotRef.current = selectedPlot;
@@ -80,19 +52,16 @@ export function Marina3DExplorer() {
     hoveredPlotRef.current = hoveredPlot;
   }, [hoveredPlot]);
 
+  // Continuous looping build sequence (1 -> 2 -> 3 -> 4 -> 4 (hold) -> 1 ...)
   useEffect(() => {
-    if (!isPlayingBuild) return;
+    const sequence = [1, 2, 3, 4, 4];
+    let step = 0;
     const timer = window.setInterval(() => {
-      setBuildStage((prev) => {
-        if (prev >= 4) {
-          setIsPlayingBuild(false);
-          return 4;
-        }
-        return prev + 1;
-      });
-    }, 1200);
+      step = (step + 1) % sequence.length;
+      setBuildStage(sequence[step]);
+    }, 2400);
     return () => window.clearInterval(timer);
-  }, [isPlayingBuild]);
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -117,10 +86,10 @@ export function Marina3DExplorer() {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#071D16');
-    scene.fog = new THREE.Fog('#071D16', 32, 72);
+    scene.fog = new THREE.Fog('#071D16', 34, 75);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 150);
-    const defaultCamPos = new THREE.Vector3(16, 13.5, 18.5);
+    const defaultCamPos = new THREE.Vector3(16.5, 13.5, 19);
     camera.position.copy(defaultCamPos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -130,7 +99,7 @@ export function Marina3DExplorer() {
     controls.minDistance = 8;
     controls.maxDistance = 38;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.7;
+    controls.autoRotateSpeed = 0.65;
 
     resetCameraRef.current = () => {
       camera.position.copy(defaultCamPos);
@@ -139,28 +108,27 @@ export function Marina3DExplorer() {
     };
 
     // Lighting
-    scene.add(new THREE.AmbientLight('#ffffff', 0.8));
+    scene.add(new THREE.AmbientLight('#ffffff', 0.85));
 
-    const sun = new THREE.DirectionalLight('#fff5e4', 1.65);
-    sun.position.set(15, 24, 14);
+    const sun = new THREE.DirectionalLight('#fff5e4', 1.7);
+    sun.position.set(16, 25, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    const rimLight = new THREE.DirectionalLight('#C69C6D', 0.6);
+    const rimLight = new THREE.DirectionalLight('#C69C6D', 0.65);
     rimLight.position.set(-14, 9, -12);
     scene.add(rimLight);
 
-    // 5 Architectural Groups (4 strata + 3D buildings layer)
+    // 4 Stage Groups
     const landGroup = new THREE.Group();
     const roadsGroup = new THREE.Group();
     const parkSecurityGroup = new THREE.Group();
-    const plotsGroup = new THREE.Group();
-    const buildingsGroup = new THREE.Group();
+    const plotsAndBuildsGroup = new THREE.Group();
 
-    scene.add(landGroup, roadsGroup, parkSecurityGroup, plotsGroup, buildingsGroup);
+    scene.add(landGroup, roadsGroup, parkSecurityGroup, plotsAndBuildsGroup);
 
-    // --- LAYER 1: Land & Survey Base + 12-Lane Port Highway + Moving Cars ---
+    // --- STAGE 1: Land & 12-Lane Port Highway + Moving Vehicles ---
     const baseSlab = new THREE.Mesh(
       new THREE.BoxGeometry(20, 0.5, 16),
       new THREE.MeshStandardMaterial({ color: '#1b3b2b', roughness: 0.9 })
@@ -178,35 +146,41 @@ export function Marina3DExplorer() {
     landGroup.add(grassTop);
 
     const highway = new THREE.Mesh(
-      new THREE.BoxGeometry(23, 0.14, 2.4),
+      new THREE.BoxGeometry(24, 0.14, 2.5),
       new THREE.MeshStandardMaterial({ color: '#222629', roughness: 0.7 })
     );
-    highway.position.set(0, 0.07, 9.5);
+    highway.position.set(0, 0.07, 9.6);
     landGroup.add(highway);
 
     const hwDivider = new THREE.Mesh(
-      new THREE.BoxGeometry(22.6, 0.18, 0.12),
+      new THREE.BoxGeometry(23.6, 0.18, 0.12),
       new THREE.MeshStandardMaterial({ color: '#e6b800' })
     );
-    hwDivider.position.set(0, 0.09, 9.5);
+    hwDivider.position.set(0, 0.09, 9.6);
     landGroup.add(hwDivider);
 
-    // Animated Highway Cars
-    const cars: { mesh: THREE.Mesh; speed: number; dir: number }[] = [];
+    const cars: { mesh: THREE.Group; speed: number; dir: number }[] = [];
     const carColors = ['#f8fafc', '#C69C6D', '#60a5fa', '#e2e8f0'];
     [-7, -1, 4, 8].forEach((x, idx) => {
       const dir = idx % 2 === 0 ? 1 : -1;
-      const car = new THREE.Mesh(
-        new THREE.BoxGeometry(0.65, 0.24, 0.34),
+      const carGroup = new THREE.Group();
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 0.18, 0.34),
         new THREE.MeshStandardMaterial({ color: carColors[idx % carColors.length], roughness: 0.3 })
       );
-      car.position.set(x, 0.25, dir > 0 ? 10.0 : 9.0);
-      car.castShadow = true;
-      landGroup.add(car);
-      cars.push({ mesh: car, speed: 0.035 + idx * 0.008, dir });
+      chassis.position.y = 0.09;
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.38, 0.14, 0.28),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.4, roughness: 0.2 })
+      );
+      cabin.position.set(-0.04 * dir, 0.22, 0);
+      carGroup.add(chassis, cabin);
+      carGroup.position.set(x, 0.14, dir > 0 ? 10.15 : 9.05);
+      landGroup.add(carGroup);
+      cars.push({ mesh: carGroup, speed: 0.035 + idx * 0.008, dir });
     });
 
-    // --- LAYER 2: 40 ft & 30 ft BT Roads + Walking Track on Both Sides ---
+    // --- STAGE 2: 40 ft & 30 ft BT Roads + Walking Track on Both Sides ---
     const roadMat = new THREE.MeshStandardMaterial({ color: '#2b3035', roughness: 0.65 });
     const trackMat = new THREE.MeshStandardMaterial({ color: '#d4b48c', roughness: 0.8 });
 
@@ -232,7 +206,7 @@ export function Marina3DExplorer() {
       });
     });
 
-    // --- LAYER 3: Compound Wall, Grand Entrance Arch, Park Gazebo, Gym & Solar Lights ---
+    // --- STAGE 3: Compound Wall, Grand Entrance Arch, Gazebo, Gym, Kids Play & Solar Lights ---
     const wallMat = new THREE.MeshStandardMaterial({ color: '#b56345', roughness: 0.8 });
     const wallPositions: [number, number, number, number][] = [
       [0, -7.8, 19.6, 0.2],
@@ -248,17 +222,16 @@ export function Marina3DExplorer() {
       parkSecurityGroup.add(wall);
     });
 
-    // Grand Entrance Arch & Security Cabin
     const archMat = new THREE.MeshStandardMaterial({ color: '#0F3D2E', roughness: 0.5 });
     const archGold = new THREE.MeshStandardMaterial({ color: '#C69C6D', roughness: 0.4 });
     [-1.4, 0.4].forEach((x) => {
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.65, 0.45), archMat);
-      pillar.position.set(x, 0.85, 7.8);
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.75, 0.45), archMat);
+      pillar.position.set(x, 0.9, 7.8);
       pillar.castShadow = true;
       parkSecurityGroup.add(pillar);
     });
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.32, 0.55), archGold);
-    beam.position.set(-0.5, 1.68, 7.8);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.36, 0.6), archGold);
+    beam.position.set(-0.5, 1.78, 7.8);
     beam.castShadow = true;
     parkSecurityGroup.add(beam);
 
@@ -277,7 +250,6 @@ export function Marina3DExplorer() {
     parkBase.position.set(7.8, 0.15, -0.2);
     parkSecurityGroup.add(parkBase);
 
-    // Park Circular Walking Track & Gazebo Pavilion
     const parkRing = new THREE.Mesh(
       new THREE.RingGeometry(0.7, 1.0, 24),
       new THREE.MeshStandardMaterial({ color: '#d4b48c', side: THREE.DoubleSide })
@@ -286,11 +258,8 @@ export function Marina3DExplorer() {
     parkRing.position.set(7.8, 0.24, 0.2);
     parkSecurityGroup.add(parkRing);
 
-    const gazeboRoof = new THREE.Mesh(
-      new THREE.ConeGeometry(0.72, 0.45, 6),
-      archGold
-    );
-    gazeboRoof.position.set(7.8, 0.95, 0.2);
+    const gazeboRoof = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.45, 6), archGold);
+    gazeboRoof.position.set(7.8, 1.0, 0.2);
     gazeboRoof.castShadow = true;
     const gazeboBase = new THREE.Mesh(
       new THREE.CylinderGeometry(0.55, 0.6, 0.15, 6),
@@ -299,7 +268,17 @@ export function Marina3DExplorer() {
     gazeboBase.position.set(7.8, 0.28, 0.2);
     parkSecurityGroup.add(gazeboRoof, gazeboBase);
 
-    // Outdoor Gym & Kids Play Pad
+    // Gazebo pillars
+    for (let a = 0; a < 6; a++) {
+      const ang = (a / 6) * Math.PI * 2;
+      const p = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 0.62, 6),
+        new THREE.MeshStandardMaterial({ color: '#ffffff' })
+      );
+      p.position.set(7.8 + Math.cos(ang) * 0.48, 0.62, 0.2 + Math.sin(ang) * 0.48);
+      parkSecurityGroup.add(p);
+    }
+
     const gymPad = new THREE.Mesh(
       new THREE.BoxGeometry(1.8, 0.16, 2.2),
       new THREE.MeshStandardMaterial({ color: '#cbd5e1' })
@@ -309,14 +288,13 @@ export function Marina3DExplorer() {
 
     [-3.7, -2.7].forEach((z) => {
       const equip = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.45, 0.35),
+        new THREE.BoxGeometry(0.32, 0.45, 0.32),
         new THREE.MeshStandardMaterial({ color: '#ea580c' })
       );
       equip.position.set(7.8, 0.45, z);
       parkSecurityGroup.add(equip);
     });
 
-    // Park Trees
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#6e472b' });
     const leafMat = new THREE.MeshStandardMaterial({ color: '#2ea05b' });
     [-5.6, -1.6, 2.2, 4.4, 5.8].forEach((z) => {
@@ -328,12 +306,11 @@ export function Marina3DExplorer() {
       parkSecurityGroup.add(trunk, canopy);
     });
 
-    // Solar LED Street Lights
     const poleMat = new THREE.MeshStandardMaterial({ color: '#9aa5b1', metalness: 0.6 });
     const bulbMat = new THREE.MeshStandardMaterial({
       color: '#ffe599',
       emissive: '#ffd966',
-      emissiveIntensity: 0.85,
+      emissiveIntensity: 0.9,
     });
     [-5, -2, 1, 4, 6.5].forEach((z) => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.2, 6), poleMat);
@@ -343,67 +320,95 @@ export function Marina3DExplorer() {
       parkSecurityGroup.add(pole, bulb);
     });
 
-    // --- LAYER 4: 57 Interactive 3D Plots + LAYER 5: 3D Buildings & Homes ---
+    // --- STAGE 4: 57 Interactive Plots + Detailed 3D Commercial & Residential Architecture ---
     const plotMeshes: { mesh: THREE.Mesh; plotNo: number; isCommercial: boolean }[] = [];
 
-    const addCommercialBuilding = (x: number, z: number, heightFactor: number) => {
+    const addDetailedCommercialBuilding = (x: number, z: number, heightFactor: number) => {
       const bGroup = new THREE.Group();
-      const bodyH = 0.85 + heightFactor * 0.35;
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, bodyH, 0.95),
-        new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4 })
-      );
-      body.position.set(0, bodyH / 2, 0);
-      body.castShadow = true;
+      const bodyH = 0.95 + heightFactor * 0.4;
 
-      const glassBand = new THREE.Mesh(
-        new THREE.BoxGeometry(0.98, bodyH * 0.55, 0.98),
-        new THREE.MeshStandardMaterial({ color: '#1e3a4c', metalness: 0.55, roughness: 0.2 })
+      // Ground-floor retail podium
+      const podium = new THREE.Mesh(
+        new THREE.BoxGeometry(1.04, 0.34, 1.04),
+        new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4 })
       );
-      glassBand.position.set(0, bodyH * 0.55, 0);
+      podium.position.set(0, 0.17, 0);
+      podium.castShadow = true;
 
-      const roof = new THREE.Mesh(
-        new THREE.BoxGeometry(1.02, 0.08, 1.02),
+      // Upper glass curtain-wall tower
+      const tower = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, bodyH - 0.34, 0.9),
+        new THREE.MeshStandardMaterial({ color: '#16384a', metalness: 0.6, roughness: 0.18 })
+      );
+      tower.position.set(0, 0.34 + (bodyH - 0.34) / 2, 0);
+      tower.castShadow = true;
+
+      // Architectural fins & gold crown
+      const canopy = new THREE.Mesh(
+        new THREE.BoxGeometry(1.12, 0.06, 0.3),
         archGold
       );
-      roof.position.set(0, bodyH + 0.04, 0);
+      canopy.position.set(0, 0.36, 0.48);
 
-      bGroup.add(body, glassBand, roof);
-      bGroup.position.set(x, 0.57, z);
-      buildingsGroup.add(bGroup);
+      const crown = new THREE.Mesh(
+        new THREE.BoxGeometry(0.98, 0.08, 0.98),
+        archGold
+      );
+      crown.position.set(0, bodyH + 0.04, 0);
+
+      bGroup.add(podium, tower, canopy, crown);
+      bGroup.position.set(x, 0.56, z);
+      plotsAndBuildsGroup.add(bGroup);
     };
 
-    const addModernHome = (x: number, z: number, variant: number) => {
+    const addDetailedModernHome = (x: number, z: number, variant: number) => {
       const hGroup = new THREE.Group();
-      const bodyH = variant % 2 === 0 ? 0.55 : 0.72;
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.76, bodyH, 0.76),
-        new THREE.MeshStandardMaterial({ color: '#faf6f0', roughness: 0.7 })
-      );
-      body.position.set(0, bodyH / 2, 0);
-      body.castShadow = true;
+      const bodyH = variant % 2 === 0 ? 0.58 : 0.74;
 
-      const accent = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, bodyH * 0.9, 0.8),
-        new THREE.MeshStandardMaterial({ color: '#c69c6d', roughness: 0.6 })
+      // Main white stucco volume
+      const mainVol = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, bodyH, 0.72),
+        new THREE.MeshStandardMaterial({ color: '#faf6f0', roughness: 0.65 })
       );
-      accent.position.set(0.15, bodyH * 0.45, 0);
+      mainVol.position.set(0, bodyH / 2, -0.04);
+      mainVol.castShadow = true;
 
-      const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(0.38, bodyH * 0.4, 0.81),
-        new THREE.MeshStandardMaterial({ color: '#1e3a4c', metalness: 0.4, roughness: 0.2 })
+      // Warm sandstone cladding wing
+      const stoneWing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, bodyH * 0.92, 0.78),
+        new THREE.MeshStandardMaterial({ color: '#c69c6d', roughness: 0.55 })
       );
-      glass.position.set(-0.12, bodyH * 0.55, 0);
+      stoneWing.position.set(0.18, bodyH * 0.46, 0);
 
+      // Glowing warm interior window
+      const windowGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, bodyH * 0.42, 0.76),
+        new THREE.MeshStandardMaterial({
+          color: '#fde68a',
+          emissive: '#f59e0b',
+          emissiveIntensity: 0.35,
+          roughness: 0.2,
+        })
+      );
+      windowGlass.position.set(-0.14, bodyH * 0.54, 0);
+
+      // Cantilevered balcony slab
+      const balcony = new THREE.Mesh(
+        new THREE.BoxGeometry(0.84, 0.05, 0.28),
+        archMat
+      );
+      balcony.position.set(0, bodyH * 0.52, 0.36);
+
+      // Rooftop pergola parapet
       const roof = new THREE.Mesh(
-        new THREE.BoxGeometry(0.84, 0.07, 0.84),
+        new THREE.BoxGeometry(0.84, 0.07, 0.82),
         archMat
       );
       roof.position.set(0, bodyH + 0.035, 0);
 
-      hGroup.add(body, accent, glass, roof);
+      hGroup.add(mainVol, stoneWing, windowGlass, balcony, roof);
       hGroup.position.set(x, 0.41, z);
-      buildingsGroup.add(hGroup);
+      plotsAndBuildsGroup.add(hGroup);
     };
 
     // Commercial Plots 1–10
@@ -421,11 +426,10 @@ export function Marina3DExplorer() {
       mesh.position.set(x, 0.36, z);
       mesh.castShadow = true;
       mesh.userData = { plotNo, isCommercial: true };
-      plotsGroup.add(mesh);
+      plotsAndBuildsGroup.add(mesh);
       plotMeshes.push({ mesh, plotNo, isCommercial: true });
 
-      // Add detailed 3D commercial building on commercial frontage
-      addCommercialBuilding(x, z, (i % 3) * 0.4);
+      addDetailedCommercialBuilding(x, z, (i % 3) * 0.35);
     }
 
     // Residential Plots 11–57
@@ -446,16 +450,16 @@ export function Marina3DExplorer() {
       mesh.position.set(x, 0.28, z);
       mesh.castShadow = true;
       mesh.userData = { plotNo, isCommercial: false };
-      plotsGroup.add(mesh);
+      plotsAndBuildsGroup.add(mesh);
       plotMeshes.push({ mesh, plotNo, isCommercial: false });
 
-      // Add sample 3D modern homes on select residential plots to visualize built community
-      if (idx % 3 === 0 || idx === 1 || idx === 14 || idx === 27) {
-        addModernHome(x, z, idx);
+      // Detailed modern homes on key residential plots
+      if (idx % 2 === 0) {
+        addDetailedModernHome(x, z, idx);
       }
     });
 
-    // Raycaster for hover + click on 3D plots
+    // Raycaster for hover + click
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
@@ -492,51 +496,33 @@ export function Marina3DExplorer() {
     };
     window.addEventListener('resize', handleResize);
 
+    // Smooth Stage Build Animation Loop
     let rafId = 0;
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      controls.autoRotate = autoRotateRef.current;
       controls.update();
 
       // Move highway cars smoothly
       cars.forEach((c) => {
         c.mesh.position.x += c.speed * c.dir;
-        if (c.dir > 0 && c.mesh.position.x > 11) c.mesh.position.x = -11;
-        if (c.dir < 0 && c.mesh.position.x < -11) c.mesh.position.x = 11;
+        if (c.dir > 0 && c.mesh.position.x > 11.5) c.mesh.position.x = -11.5;
+        if (c.dir < 0 && c.mesh.position.x < -11.5) c.mesh.position.x = 11.5;
       });
 
-      const exp = explodeRef.current / 100;
       const stage = stageRef.current;
-      const showBldgs = buildingsRef.current;
 
-      landGroup.position.y = THREE.MathUtils.lerp(landGroup.position.y, 0, 0.1);
-      roadsGroup.position.y = THREE.MathUtils.lerp(
-        roadsGroup.position.y,
-        stage >= 2 ? exp * 1.5 : -3.5,
-        0.1
-      );
-      roadsGroup.visible = stage >= 2 || roadsGroup.position.y > -3;
+      // Smoothly animate each stage rising/assembling into place
+      const lerpLayer = (group: THREE.Group, active: boolean) => {
+        const targetY = active ? 0 : -2.6;
+        const targetScale = active ? 1 : 0.01;
+        group.position.y = THREE.MathUtils.lerp(group.position.y, targetY, 0.1);
+        group.scale.y = THREE.MathUtils.lerp(group.scale.y, targetScale, 0.1);
+        group.visible = active || group.scale.y > 0.05;
+      };
 
-      parkSecurityGroup.position.y = THREE.MathUtils.lerp(
-        parkSecurityGroup.position.y,
-        stage >= 3 ? exp * 3.0 : -3.5,
-        0.1
-      );
-      parkSecurityGroup.visible = stage >= 3 || parkSecurityGroup.position.y > -3;
-
-      plotsGroup.position.y = THREE.MathUtils.lerp(
-        plotsGroup.position.y,
-        stage >= 4 ? exp * 4.5 : -3.5,
-        0.1
-      );
-      plotsGroup.visible = stage >= 4 || plotsGroup.position.y > -3;
-
-      buildingsGroup.position.y = THREE.MathUtils.lerp(
-        buildingsGroup.position.y,
-        stage >= 4 && showBldgs ? exp * 6.1 : -4.5,
-        0.1
-      );
-      buildingsGroup.visible = (stage >= 4 && showBldgs) || buildingsGroup.position.y > -4;
+      lerpLayer(roadsGroup, stage >= 2);
+      lerpLayer(parkSecurityGroup, stage >= 3);
+      lerpLayer(plotsAndBuildsGroup, stage >= 4);
 
       const activeNo = selectedPlotRef.current;
       const hoverNo = hoveredPlotRef.current;
@@ -544,9 +530,9 @@ export function Marina3DExplorer() {
         const mat = mesh.material as THREE.MeshStandardMaterial;
         const isSel = plotNo === activeNo;
         const isHov = plotNo === hoverNo;
-        const targetY = isSel ? 0.56 : isHov ? 0.44 : isCommercial ? 0.36 : 0.28;
+        const targetY = isSel ? 0.52 : isHov ? 0.42 : isCommercial ? 0.36 : 0.28;
         mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, targetY, 0.16);
-        const targetScaleY = isSel ? 1.8 : isHov ? 1.35 : 1;
+        const targetScaleY = isSel ? 1.65 : isHov ? 1.3 : 1;
         mesh.scale.y = THREE.MathUtils.lerp(mesh.scale.y, targetScaleY, 0.16);
 
         if (isSel) {
@@ -583,84 +569,31 @@ export function Marina3DExplorer() {
 
   return (
     <section className="bg-[#08231A] text-white rounded-3xl overflow-hidden border border-[#1E6B52]/40 shadow-2xl">
-      {/* Top Control Header */}
-      <div className="p-5 sm:p-7 border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Top Header */}
+      <div className="p-5 sm:p-7 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#C69C6D]">
             <Box className="w-4 h-4" />
-            <span>Interactive 3D Explode, Plots & Build View</span>
+            <span>Live 3D Township Build Sequence</span>
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1">
             MARINA 3D Master Plan Explorer
           </h2>
           <p className="text-xs sm:text-sm text-stone-300 mt-1">
-            Drag to orbit 360°, scroll to zoom, toggle <strong>3D Buildings</strong>, slide{' '}
-            <strong>Explode Layers</strong>, or click any of the 57 3D plots.
+            Watch the township build continuously in 3D from land &amp; roads to park &amp;
+            buildings. Drag to orbit 360°, scroll to zoom, or click any plot.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowBuildings((b) => !b)}
-            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
-              showBuildings
-                ? 'bg-[#C69C6D] text-[#08231A]'
-                : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
-            }`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span>3D Buildings: {showBuildings ? 'ON' : 'OFF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setExplode((e) => (e > 0 ? 0 : 75))}
-            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
-              explode > 0
-                ? 'bg-[#C69C6D] text-[#08231A]'
-                : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>{explode > 0 ? 'Assemble' : 'Explode Layers'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setBuildStage(1);
-              setIsPlayingBuild(true);
-            }}
-            className="inline-flex items-center gap-1.5 bg-[#1E6B52] hover:bg-[#258062] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 text-[#C69C6D]" />
-            <span>Play Build</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAutoRotate((r) => !r)}
-            className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2.5 rounded-xl border border-white/15 cursor-pointer"
-          >
-            {autoRotate ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{autoRotate ? 'Pause' : 'Orbit'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setExplode(0);
-              setBuildStage(4);
-              setShowBuildings(true);
-              resetCameraRef.current?.();
-            }}
-            title="Reset 3D Camera"
-            className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => resetCameraRef.current?.()}
+          title="Reset 3D Camera"
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 cursor-pointer shrink-0"
+        >
+          <RotateCcw className="w-4 h-4 text-[#C69C6D]" />
+          <span>Reset Camera</span>
+        </button>
       </div>
 
       {/* 3D Canvas */}
@@ -680,16 +613,14 @@ export function Marina3DExplorer() {
           <div ref={containerRef} className="w-full h-full active:cursor-grabbing" />
         )}
 
-        {/* Floating Layer Legend Overlay */}
-        <div className="pointer-events-none absolute top-4 left-4 hidden sm:flex flex-col gap-1.5 bg-[#08231A]/80 backdrop-blur-md border border-white/15 rounded-xl p-3 text-[11px]">
+        {/* Clear, Buyer-Friendly Legend */}
+        <div className="pointer-events-none absolute top-4 left-4 hidden sm:flex flex-col gap-1.5 bg-[#08231A]/85 backdrop-blur-md border border-white/15 rounded-xl p-3.5 text-[11px]">
           <span className="font-bold text-[#C69C6D] uppercase tracking-wider">
-            5 Explodable 3D Strata
+            Stage {buildStage} of 4 • {BUILD_STAGES[buildStage - 1]?.label.slice(3)}
           </span>
-          <span className="text-stone-200">5. 3D Commercial Complexes & Modern Homes</span>
-          <span className="text-stone-200">4. Plots 1–10 (Gold) & 11–57 (Cream)</span>
-          <span className="text-stone-200">3. Park (Ac. 0.39.5 Cts), Gazebo & Solar Lights</span>
-          <span className="text-stone-200">2. 40 ft & 30 ft BT Roads + Walking Track</span>
-          <span className="text-stone-200">1. R.S No. 120/2 Base & 12-Lane Highway</span>
+          <span className="text-stone-200">• Gold Frontage: Commercial Plots (1–10)</span>
+          <span className="text-stone-200">• Cream Plots: Residential Plots (11–57)</span>
+          <span className="text-stone-200">• Green Zone: Park (Ac. 0.39.5 Cts) &amp; Gazebo</span>
         </div>
 
         {/* Live Hover HUD Badge */}
@@ -701,58 +632,35 @@ export function Marina3DExplorer() {
         )}
       </div>
 
-      {/* Interactive Controls Bar: Explode Slider + Build Stage Stepper */}
+      {/* Build Stage Progress & Selected Plot Bar */}
       <div className="p-5 sm:p-6 bg-[#0F3D2E] border-t border-white/10 space-y-5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-5 bg-[#08231A]/60 rounded-2xl p-4 border border-white/10 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-[#C69C6D] uppercase tracking-wider">
-                Explode 3D Layers
-              </span>
-              <span className="text-white">{explode}%</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={explode}
-              onChange={(e) => setExplode(Number(e.target.value))}
-              aria-label="Explode 3D Layers"
-              className="w-full accent-[#C69C6D] cursor-pointer"
-            />
-          </div>
-
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {BUILD_STAGES.map((s) => {
-              const active = buildStage === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setIsPlayingBuild(false);
-                    setBuildStage(s.id);
-                  }}
-                  className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#C69C6D] text-[#08231A] border-[#C69C6D] shadow-md'
-                      : buildStage > s.id
-                      ? 'bg-[#1E6B52]/50 text-white border-white/20'
-                      : 'bg-[#08231A]/50 text-stone-300 border-white/10 hover:bg-white/10'
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {BUILD_STAGES.map((s) => {
+            const active = buildStage === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setBuildStage(s.id)}
+                className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#C69C6D] text-[#08231A] border-[#C69C6D] shadow-md'
+                    : buildStage > s.id
+                    ? 'bg-[#1E6B52]/55 text-white border-white/25'
+                    : 'bg-[#08231A]/50 text-stone-300 border-white/10 hover:bg-white/10'
+                }`}
+              >
+                <div className="text-xs font-bold">{s.label}</div>
+                <div
+                  className={`text-[10px] mt-0.5 line-clamp-2 ${
+                    active ? 'text-[#08231A]/85' : 'text-stone-300'
                   }`}
                 >
-                  <div className="text-xs font-bold">{s.label}</div>
-                  <div
-                    className={`text-[10px] mt-0.5 line-clamp-2 ${
-                      active ? 'text-[#08231A]/85' : 'text-stone-300'
-                    }`}
-                  >
-                    {s.desc}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  {s.desc}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
         {/* Selected 3D Plot Action Bar */}
@@ -763,15 +671,12 @@ export function Marina3DExplorer() {
                 3D Selected: Plot #{selectedPlot}
               </span>
               <span className="text-stone-300">
-                {selectedPlot <= 10 ? 'Commercial Frontage' : 'Residential Plot'}
+                {selectedIsCommercial ? 'Commercial Frontage' : 'Residential Plot'}
               </span>
             </div>
             <div className="font-display text-lg font-bold mt-1">
-              {(PLOT_EXTENTS[selectedPlot] ?? 190.55).toFixed(2)} Sq. Yards (
-              {((PLOT_EXTENTS[selectedPlot] ?? 190.55) * 9).toLocaleString(undefined, {
-                maximumFractionDigits: 0,
-              })}{' '}
-              Sq. Ft)
+              {selectedSqYds.toFixed(2)} Sq. Yards (
+              {(selectedSqYds * 9).toLocaleString(undefined, { maximumFractionDigits: 0 })} Sq. Ft)
             </div>
           </div>
 

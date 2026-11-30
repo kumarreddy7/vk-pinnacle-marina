@@ -19,7 +19,6 @@ import {
   Phone,
   Compass,
   Building2,
-  Maximize2,
   ChevronDown,
   Play,
   Map,
@@ -35,6 +34,7 @@ import { AnimatedCounter } from '../components/AnimatedCounter';
 import { useEnquiry } from '../context/EnquiryContext';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { Tilt3DCard } from '../components/Tilt3DCard';
+import { Carousel3D } from '../components/Carousel3D';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const WHY_CHOOSE_ITEMS = [
@@ -174,8 +174,7 @@ export function HomePage() {
   const planImgY = useTransform(planProgress, [0, 1], ['-6%', '6%']);
 
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 6);
-  const highlightGallery = GALLERY_ITEMS.slice(0, 4);
-  const lightboxImages = highlightGallery.map((g) => ({
+  const lightboxImages = GALLERY_ITEMS.map((g) => ({
     src: g.image,
     title: g.title,
     subtitle: `${g.project} — ${g.caption}`,
@@ -631,32 +630,17 @@ export function HomePage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {highlightGallery.map((item, idx) => (
-              <Reveal key={item.id} delay={idx * 80}>
-                <button
-                  onClick={() => setLightboxIndex(idx)}
-                  className="w-full group relative rounded-2xl overflow-hidden h-60 text-left shadow-xs hover:shadow-lg transition-all cursor-pointer"
-                >
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Maximize2 className="w-4 h-4" />
-                  </div>
-                  <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white">
-                    <span className="text-[11px] uppercase tracking-wider text-[#C69C6D] font-semibold">
-                      {item.category}
-                    </span>
-                    <h3 className="text-sm font-semibold leading-snug mt-0.5">{item.title}</h3>
-                  </div>
-                </button>
-              </Reveal>
-            ))}
+          <div className="pt-2">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#AD8253]">
+                Interactive 3D Photo Gallery
+              </span>
+              <span className="text-xs text-stone-500">Click side cards to rotate • Center card to zoom</span>
+            </div>
+            <Carousel3D
+              items={GALLERY_ITEMS}
+              onOpenLightbox={(idx) => setLightboxIndex(idx)}
+            />
           </div>
         </div>
       </section>

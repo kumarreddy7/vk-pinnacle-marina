@@ -15,7 +15,7 @@ import { useEnquiry } from '../context/EnquiryContext';
 import { Tilt3DCard } from './Tilt3DCard';
 
 type PlotFilter = 'all' | 'commercial' | 'residential';
-type ExplorerView = 'grid' | '3d' | 'survey';
+type ExplorerView = 'iso' | 'grid' | '3d' | 'survey';
 type PlotType = 'Commercial Frontage' | 'Residential';
 
 interface PlotItem {
@@ -63,7 +63,9 @@ const FILTER_TABS: { id: PlotFilter; label: string; count: number }[] = [
 
 export function PlotExplorer() {
   const [filter, setFilter] = useState<PlotFilter>('all');
-  const [viewMode, setViewMode] = useState<ExplorerView>('grid');
+  const [viewMode, setViewMode] = useState<ExplorerView>('iso');
+  const [isoTilt, setIsoTilt] = useState<number>(32);
+  const [isoRotate, setIsoRotate] = useState<number>(-8);
   const [selectedPlotNo, setSelectedPlotNo] = useState<number>(1);
   const { openEnquiry } = useEnquiry();
   const shouldReduceMotion = useReducedMotion();
@@ -195,8 +197,9 @@ export function PlotExplorer() {
           <div className="flex flex-wrap items-center gap-1.5 bg-[#08231A]/70 p-1 rounded-lg border border-white/10">
             {(
               [
-                { id: 'grid', label: 'Interactive 57-Plot Grid' },
-                { id: '3d', label: '3D Aerial View' },
+                { id: 'iso', label: '3D Isometric Map' },
+                { id: 'grid', label: 'Flat Grid' },
+                { id: '3d', label: '3D Aerial Render' },
                 { id: 'survey', label: 'Survey Plan' },
               ] as const
             ).map((v) => (
@@ -217,7 +220,7 @@ export function PlotExplorer() {
         </div>
       </div>
 
-      {viewMode !== 'grid' && (
+      {viewMode !== 'grid' && viewMode !== 'iso' && (
         <div className="p-5 sm:p-8 bg-[#FAF8F5]">
           <Tilt3DCard maxTilt={5} className="rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-lg">
             <img
@@ -247,8 +250,69 @@ export function PlotExplorer() {
         </div>
       )}
 
-      {/* Master Plan Visual Grid */}
-      <div className={`p-5 sm:p-8 bg-[#FAF8F5] space-y-6 ${viewMode !== 'grid' ? 'hidden' : ''}`}>
+      {/* Master Plan Visual Grid (2D Flat or 3D Isometric) */}
+      <div
+        className={`p-5 sm:p-8 bg-[#FAF8F5] space-y-6 ${
+          viewMode !== 'grid' && viewMode !== 'iso' ? 'hidden' : ''
+        }`}
+      >
+        {viewMode === 'iso' && (
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+            <div className="text-xs font-semibold text-[#0F3D2E]">
+              Interactive 3D Isometric Camera — Drag sliders to tilt & orbit the 57-plot layout
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <label className="flex items-center gap-2 text-stone-600">
+                <span>Tilt ({isoTilt}°)</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={52}
+                  value={isoTilt}
+                  onChange={(e) => setIsoTilt(Number(e.target.value))}
+                  className="accent-[#0F3D2E] cursor-pointer"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-stone-600">
+                <span>Orbit ({isoRotate}°)</span>
+                <input
+                  type="range"
+                  min={-25}
+                  max={25}
+                  value={isoRotate}
+                  onChange={(e) => setIsoRotate(Number(e.target.value))}
+                  className="accent-[#0F3D2E] cursor-pointer"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsoTilt(32);
+                  setIsoRotate(-8);
+                }}
+                className="px-2.5 py-1 rounded-md bg-[#E6F0EC] text-[#0F3D2E] font-semibold cursor-pointer"
+              >
+                Reset 3D
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div style={viewMode === 'iso' ? { perspective: 1500 } : undefined} className="overflow-hidden py-2">
+          <motion.div
+            animate={
+              viewMode === 'iso' && !shouldReduceMotion
+                ? { rotateX: isoTilt, rotateZ: isoRotate, scale: 0.94 }
+                : { rotateX: 0, rotateZ: 0, scale: 1 }
+            }
+            transition={{ type: 'spring', stiffness: 140, damping: 20 }}
+            style={{ transformStyle: 'preserve-3d' }}
+            className={`space-y-6 origin-center ${
+              viewMode === 'iso'
+                ? 'rounded-3xl p-4 sm:p-6 bg-white/80 border border-stone-300 shadow-2xl'
+                : ''
+            }`}
+          >
         {/* 40 ft Main BT Road Indicator */}
         <div className="rounded-xl bg-stone-800 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
@@ -366,6 +430,9 @@ export function PlotExplorer() {
             </motion.div>
           )}
         </AnimatePresence>
+
+          </motion.div>
+        </div>
 
         {/* Selected Plot Action Bar */}
         <motion.div

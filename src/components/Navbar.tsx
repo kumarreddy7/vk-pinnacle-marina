@@ -21,7 +21,7 @@ export function Navbar() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-xs">
+    <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-stone-200/70">
       {/* Top Corporate Bar */}
       <div className="bg-[#0F3D2E] text-white/90 text-xs py-2 hidden md:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
